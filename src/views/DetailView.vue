@@ -108,10 +108,12 @@ onMounted(async () => {
       <a-skeleton active />
     </div>
     <div v-else class="not-found">
-      <a-empty description="Machine not found" />
-      <a-button type="primary" @click="goBack" style="margin-top: 16px"
-        >Go Back</a-button
-      >
+      <div class="error-code">404</div>
+      <a-empty :description="`Machine with serial '${route.params.id}' not found`" />
+      <a-button type="primary" size="large" @click="goBack" style="margin-top: 24px">
+        <template #icon><ArrowLeftOutlined /></template>
+        Back to List
+      </a-button>
     </div>
   </div>
 </template>
@@ -130,7 +132,10 @@ onMounted(async () => {
   padding: 16px;
   background: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  z-index: 10;
+  z-index: 100;
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
 }
 
 .back-btn {
@@ -231,5 +236,15 @@ pre {
   align-items: center;
   justify-content: center;
   flex: 1;
+  padding: 32px;
+  background: white;
+}
+
+.error-code {
+  font-size: 80px;
+  font-weight: 800;
+  color: #f0f2f5;
+  line-height: 1;
+  margin-bottom: -20px;
 }
 </style>

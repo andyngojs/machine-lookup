@@ -79,11 +79,14 @@ const navigateTo = (tab) => {
 
 .bottom-tab-bar {
   display: flex;
-  height: 64px;
-  background: white;
-  border-top: 1px solid #f0f0f0;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
   padding-bottom: env(safe-area-inset-bottom);
   flex-shrink: 0;
+  z-index: 100;
 }
 
 .tab-item {
@@ -101,12 +104,28 @@ const navigateTo = (tab) => {
   color: #1677ff;
 }
 
+.tab-item.active .tab-icon {
+  transform: scale(1.1);
+}
+
 .tab-icon {
-  font-size: 20px;
+  font-size: 22px;
   margin-bottom: 4px;
+  transition: transform 0.2s ease;
+}
+
+.add-icon {
+  font-size: 32px;
+  color: #1677ff;
+  margin-top: -12px;
+  background: white;
+  border-radius: 50%;
+  padding: 4px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
 }
 
 .tab-item span {
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 500;
 }
 </style>
