@@ -1,0 +1,165 @@
+<script setup>
+import { reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { message } from 'ant-design-vue';
+import { SaveOutlined, EnvironmentOutlined } from '@ant-design/icons-vue';
+
+import { submitMachine } from '../api';
+import { store } from '../store';
+
+const router = useRouter();
+const loading = ref(false);
+
+const form = reactive({
+  serial: '',
+  phone: '',
+  lat: '',
+  lng: '',
+  note: ''
+});
+
+const handleSubmit = async () => {
+  if (!form.serial || !form.phone || !form.lat || !form.lng) {
+    message.error('Please fill in all required fields');
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const payload = {
+      serial_no: form.serial,
+      phone: form.phone,
+      geolocation: `${form.lat};${form.lng}`,
+      note: form.note,
+      created_at: new Date().toISOString()
+    };
+
+    await submitMachine(payload);
+    
+    message.success('Machine data submitted to sheet!');
+    
+    // Clear home machines so they are re-fetched on the next visit
+    store.homeMachines = [];
+    
+    router.push({ name: 'home' });
+  } catch (error) {
+    message.error('Failed to submit data');
+  } finally {
+    loading.value = false;
+  }
+};
+
+const getCurrentLocation = () => {
+  if (!navigator.geolocation) {
+    message.error('Geolocation is not supported by your browser');
+    return;
+  }
+
+  message.loading({ content: 'Getting location...', key: 'loc' });
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      form.lat = position.coords.latitude.toFixed(6);
+      form.lng = position.coords.longitude.toFixed(6);
+      message.success({ content: 'Location updated!', key: 'loc', duration: 2 });
+    },
+    (error) => {
+      message.error({ content: 'Failed to get location', key: 'loc', duration: 2 });
+    }
+  );
+};
+</script>
+
+<template>
+  <div class="add-view">
+    <div class="header">
+      <h2 class="title">Add New Machine</h2>
+    </div>
+
+    <div class="content">
+      <div class="form-card">
+        <a-form layout="vertical">
+          <a-form-item label="Serial Number" required>
+            <a-input v-model:value="form.serial" placeholder="Enter serial number" size="large" />
+          </a-form-item>
+
+          <a-form-item label="Phone Number" required>
+            <a-input v-model:value="form.phone" placeholder="Enter phone number" size="large" />
+          </a-form-item>
+
+          <div class="geo-row">
+            <a-form-item label="Latitude" required style="flex: 1">
+              <a-input v-model:value="form.lat" placeholder="0.0000" size="large" />
+            </a-form-item>
+            <a-form-item label="Longitude" required style="flex: 1; margin-left: 12px">
+              <a-input v-model:value="form.lng" placeholder="0.0000" size="large" />
+            </a-form-item>
+          </div>
+
+          <a-button type="dashed" block @click="getCurrentLocation" style="margin-bottom: 24px">
+            <template #icon><EnvironmentOutlined /></template>
+            Use Current Location
+          </a-button>
+
+          <a-form-item label="Note">
+            <a-textarea v-model:value="form.note" placeholder="Optional notes..." :rows="4" />
+          </a-form-item>
+
+          <a-button type="primary" block size="large" :loading="loading" @click="handleSubmit" style="margin-top: 12px">
+            <template #icon><SaveOutlined /></template>
+            Save Machine
+          </a-button>
+        </a-form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.add-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f5f5f5;
+}
+
+.header {
+  padding: 16px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.content {
+  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.form-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.geo-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+:deep(.ant-form-item) {
+  margin-bottom: 16px;
+}
+
+:deep(.ant-form-item-label > label) {
+  font-weight: 600;
+  color: #595959;
+}
+</style>
