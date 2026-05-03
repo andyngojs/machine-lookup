@@ -5,9 +5,13 @@ import {
   ArrowLeftOutlined,
   EnvironmentOutlined,
   PhoneOutlined,
+  CompassOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons-vue";
+import { message, Modal } from "ant-design-vue";
 import L from "leaflet";
 import { store } from "../store";
+import { deleteMachine } from "../api";
 
 const route = useRoute();
 const router = useRouter();
@@ -24,6 +28,41 @@ const machine = computed(() => {
 
 const goBack = () => {
   router.back();
+};
+
+const openGoogleMaps = () => {
+  if (!machine.value?.lat || !machine.value?.lng) return;
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${machine.value.lat},${machine.value.lng}`;
+  window.open(url, "_blank");
+};
+
+const makeCall = () => {
+  if (!machine.value?.phone) return;
+  window.location.href = `tel:${machine.value.phone}`;
+};
+
+const handleDelete = () => {
+  Modal.confirm({
+    title: "Bạn có chắc xoá máy này không?",
+    content: "Hành động này không thể hoàn tác",
+    okText: "Xoá",
+    okType: "danger",
+    cancelText: "Huỷ",
+    onOk: async () => {
+      try {
+        store.loading = true;
+        await deleteMachine(machine.value.serial_no);
+        message.success("Đã xoá máy thành công");
+        // Clear cache so home page re-fetches
+        store.homeMachines = [];
+        router.push({ name: "home" });
+      } catch (error) {
+        message.error("Failed to delete machine");
+      } finally {
+        store.loading = false;
+      }
+    },
+  });
 };
 
 const initMap = () => {
@@ -65,10 +104,15 @@ onMounted(async () => {
 <template>
   <div class="detail-view">
     <div class="header">
-      <div class="back-btn" @click="goBack">
-        <ArrowLeftOutlined />
+      <div class="header-left">
+        <div class="back-btn" @click="goBack">
+          <ArrowLeftOutlined />
+        </div>
+        <h2 class="title">Machine Details</h2>
       </div>
-      <h2 class="title">Machine Details</h2>
+      <div v-if="machine" class="delete-btn" @click="handleDelete">
+        <DeleteOutlined />
+      </div>
     </div>
 
     <div v-if="machine" class="content">
@@ -84,12 +128,30 @@ onMounted(async () => {
           </div>
           <div class="info-item">
             <div class="label">Phone Number</div>
-            <div class="value"><PhoneOutlined /> {{ machine.phone }}</div>
+            <div class="value action-wrapper">
+              <PhoneOutlined /> {{ machine.phone }}
+              <button
+                v-if="machine.phone"
+                class="action-btn"
+                @click="makeCall"
+                title="Call now"
+              >
+                <PhoneOutlined />
+              </button>
+            </div>
           </div>
           <div class="info-item">
             <div class="label">Location</div>
-            <div class="value">
+            <div class="value location-value action-wrapper">
               <EnvironmentOutlined /> {{ machine.geolocation }}
+              <button
+                v-if="machine.lat && machine.lng"
+                class="action-btn"
+                @click="openGoogleMaps"
+                title="Open in Google Maps"
+              >
+                <CompassOutlined />
+              </button>
             </div>
           </div>
           <div class="info-item">
@@ -129,6 +191,7 @@ onMounted(async () => {
 .header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 16px;
   background: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -138,11 +201,31 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
 .back-btn {
   font-size: 20px;
   margin-right: 16px;
   cursor: pointer;
   color: #1677ff;
+}
+
+.delete-btn {
+  font-size: 20px;
+  cursor: pointer;
+  color: #ff4d4f;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  transition: all 0.2s;
+}
+
+.delete-btn:hover {
+  transform: scale(1.1);
+  opacity: 0.8;
 }
 
 .title {
@@ -204,6 +287,44 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.action-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.location-value {
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #1677ff;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(22, 119, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.action-btn:hover {
+  background: #4096ff;
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(22, 119, 255, 0.3);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
 }
 
 .raw-data {

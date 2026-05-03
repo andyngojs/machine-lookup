@@ -98,13 +98,31 @@ export const fetchMachines = async (query = "") => {
 
 export const submitMachine = async (machineData) => {
   try {
-    const response = await fetch(SCRIPT_URL, {
+    await fetch(SCRIPT_URL, {
       method: "POST",
       mode: "no-cors", // Google Apps Script POST usually requires no-cors
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(machineData),
+      body: JSON.stringify({...machineData, action: "ADD"}),
+    });
+    // With no-cors, we can't read the response, but it's a common way to submit to GAS
+    return true
+  } catch (error) {
+    console.error("Failed to submit machine:", error);
+    throw error;
+  }
+};
+
+export const deleteMachine = async (machineSerial) => {
+  try {
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors", // Google Apps Script POST usually requires no-cors
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({serial_no: machineSerial, action: "DELETE"}),
     });
     // With no-cors, we can't read the response, but it's a common way to submit to GAS
     return true; 

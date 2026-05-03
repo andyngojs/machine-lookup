@@ -35,9 +35,8 @@ const handleSubmit = async () => {
     };
 
     await submitMachine(payload);
-    
+
     message.success('Machine data submitted to sheet!');
-    
     // Clear home machines so they are re-fetched on the next visit
     store.homeMachines = [];
     
