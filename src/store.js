@@ -1,5 +1,6 @@
 import { reactive } from "vue";
 import { fetchMachines } from "./api";
+import { getStorageItem, setStorageItem } from "./utils/local-storage";
 
 export const store = reactive({
   homeMachines: [],
@@ -7,10 +8,18 @@ export const store = reactive({
   loading: false,
   searchText: "",
 
-  async fetchHomeMachines() {
+  async fetchHomeMachines(forceRefresh = false) {
     this.loading = true;
-    const machines = await fetchMachines();
-    this.homeMachines = machines || [];
+
+    let cachedMachines = forceRefresh ? null : getStorageItem("homeMachines", []);
+
+    if (cachedMachines && cachedMachines.length > 0) {
+      this.homeMachines = cachedMachines;
+    } else {
+      const machines = await fetchMachines();
+      this.homeMachines = machines || [];
+      setStorageItem("homeMachines", this.homeMachines);
+    }
     this.loading = false;
     return this.homeMachines;
   },
@@ -22,5 +31,5 @@ export const store = reactive({
     this.searchedMachines = machines || [];
     this.loading = false;
     return this.searchedMachines;
-  }
+  },
 });

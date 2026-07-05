@@ -7,17 +7,20 @@ import {
   PhoneOutlined,
   CompassOutlined,
   DeleteOutlined,
+  EditOutlined,
 } from "@ant-design/icons-vue";
 import { message, Modal } from "ant-design-vue";
 import L from "leaflet";
 import { store } from "../store";
 import { deleteMachine } from "../api";
+import EditMachineModal from "../components/EditMachineModal.vue";
 
 const route = useRoute();
 const router = useRouter();
 
 const mapContainer = ref(null);
 const map = shallowRef(null);
+const isEditModalOpen = ref(false);
 
 const machine = computed(() => {
   // Search in both Home and Search results
@@ -53,8 +56,8 @@ const handleDelete = () => {
         store.loading = true;
         await deleteMachine(machine.value.serial_no);
         message.success("Đã xoá máy thành công");
-        // Clear cache so home page re-fetches
-        store.homeMachines = [];
+        // Force refresh store cache after deleting a machine
+        await store.fetchHomeMachines(true);
         router.push({ name: "home" });
       } catch (error) {
         message.error("Failed to delete machine");
@@ -63,6 +66,12 @@ const handleDelete = () => {
       }
     },
   });
+};
+
+const handleEditSuccess = async () => {
+  // Force refresh store cache after updates
+  await store.fetchHomeMachines(true);
+  goBack();
 };
 
 const initMap = () => {
@@ -110,8 +119,21 @@ onMounted(async () => {
         </div>
         <h2 class="title">Machine Details</h2>
       </div>
-      <div v-if="machine" class="delete-btn" @click="handleDelete">
-        <DeleteOutlined />
+      <div v-if="machine" class="header-actions">
+        <div
+          class="action-icon edit-btn"
+          @click="isEditModalOpen = true"
+          title="Edit Machine"
+        >
+          <EditOutlined />
+        </div>
+        <div
+          class="action-icon delete-btn"
+          @click="handleDelete"
+          title="Delete Machine"
+        >
+          <DeleteOutlined />
+        </div>
       </div>
     </div>
 
@@ -165,14 +187,28 @@ onMounted(async () => {
           <pre>{{ JSON.stringify(machine, null, 2) }}</pre>
         </div>
       </div>
+
+      <!-- Edit Machine Modal component -->
+      <EditMachineModal
+        v-model:open="isEditModalOpen"
+        :machine="machine"
+        @save-success="handleEditSuccess"
+      />
     </div>
     <div v-else-if="store.loading" class="loading-state">
       <a-skeleton active />
     </div>
     <div v-else class="not-found">
       <div class="error-code">404</div>
-      <a-empty :description="`Machine with serial '${route.params.id}' not found`" />
-      <a-button type="primary" size="large" @click="goBack" style="margin-top: 24px">
+      <a-empty
+        :description="`Machine with serial '${route.params.id}' not found`"
+      />
+      <a-button
+        type="primary"
+        size="large"
+        @click="goBack"
+        style="margin-top: 24px"
+      >
         <template #icon><ArrowLeftOutlined /></template>
         Back to List
       </a-button>
@@ -211,21 +247,36 @@ onMounted(async () => {
   margin-right: 16px;
   cursor: pointer;
   color: #1677ff;
+  display: flex;
+  align-items: center;
 }
 
-.delete-btn {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.action-icon {
   font-size: 20px;
   cursor: pointer;
-  color: #ff4d4f;
   display: flex;
   align-items: center;
   padding: 4px;
   transition: all 0.2s;
 }
 
-.delete-btn:hover {
+.action-icon:hover {
   transform: scale(1.1);
   opacity: 0.8;
+}
+
+.edit-btn {
+  color: #1677ff;
+}
+
+.delete-btn {
+  color: #ff4d4f;
 }
 
 .title {

@@ -1,17 +1,40 @@
 <script setup>
-import { useRouter } from 'vue-router';
-import { store } from '../store';
-import MachineList from '../components/MachineList.vue';
+import { useRouter } from "vue-router";
+import { store } from "../store";
+import MachineList from "../components/MachineList.vue";
+import { onMounted, ref, watch } from "vue";
 
 const router = useRouter();
+const searchText = ref("");
+const listOfMachines = ref([]);
+const machinesListSearched = ref([]);
 
-const onSearch = (value) => {
-  store.fetchSearchMachines(value);
-};
+// Reactively filter machines list when search text or list of machines updates
+watch(
+  [() => searchText.value, listOfMachines],
+  ([newSearchText, newMachines]) => {
+    const query = newSearchText.trim().toLowerCase();
+    if (!query || query === "") {
+      machinesListSearched.value = [];
+      return;
+    }
+    machinesListSearched.value = (newMachines || []).filter((m) => {
+      const serialMatch = m.serial_no?.toLowerCase().includes(query);
+      const phoneMatch = m.phone?.toLowerCase().includes(query);
+      const noteMatch = m.note?.toLowerCase().includes(query);
+      return serialMatch || phoneMatch || noteMatch;
+    });
+  },
+  { immediate: true },
+);
 
 const handleSelect = (machine) => {
   router.push(`/detail/${machine.serial_no}`);
 };
+
+onMounted(async () => {
+  listOfMachines.value = await store.fetchHomeMachines();
+});
 </script>
 
 <template>
@@ -19,20 +42,21 @@ const handleSelect = (machine) => {
     <div class="header">
       <h2 class="title">Search Machines</h2>
       <a-input-search
-        v-model:value="store.searchText"
+        v-model:value="searchText"
         placeholder="Enter serial number..."
         enter-button
         size="large"
-        @search="onSearch"
         :loading="store.loading"
         class="search-input"
       />
     </div>
     <div class="list-wrapper">
-      <div class="list-header" v-if="store.searchText">
-        <h3>Results for "{{ store.searchText }}" ({{ store.searchedMachines.length }})</h3>
+      <div class="list-header" v-if="searchText">
+        <h3>
+          Results for "{{ searchText }}" ({{ machinesListSearched.length }})
+        </h3>
       </div>
-      <MachineList :machines="store.searchedMachines" @select="handleSelect" />
+      <MachineList :machines="machinesListSearched" @select="handleSelect" />
     </div>
   </div>
 </template>
