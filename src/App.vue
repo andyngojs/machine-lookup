@@ -13,6 +13,9 @@ const activeTab = computed(() => {
   return '';
 });
 
+const ROUTES_WITHOUT_TAB_BAR = ['detail', 'settings'];
+const showBottomTabBar = computed(() => !ROUTES_WITHOUT_TAB_BAR.includes(route.name));
+
 const navigateTo = (tab) => {
   router.push({ name: tab });
 };
@@ -26,7 +29,7 @@ const navigateTo = (tab) => {
     </div>
 
     <!-- Bottom Tab Bar -->
-    <div class="bottom-tab-bar" v-if="route.name !== 'detail'">
+    <div class="bottom-tab-bar" v-if="showBottomTabBar">
       <div 
         class="tab-item" 
         :class="{ active: activeTab === 'home' }"

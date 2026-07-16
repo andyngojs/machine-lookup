@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref, shallowRef, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
+import { SettingOutlined } from '@ant-design/icons-vue';
 import L from 'leaflet';
 import MachineList from '../components/MachineList.vue';
 import { store } from '../store';
@@ -42,6 +43,10 @@ const handleSelect = (machine) => {
   router.push(`/detail/${machine.serial_no}`);
 };
 
+const openSettings = () => {
+  router.push({ name: 'settings' });
+};
+
 onMounted(async () => {
   await nextTick();
   initMap();
@@ -58,6 +63,12 @@ onMounted(async () => {
 
 <template>
   <div class="home-view">
+    <div class="header">
+      <h2 class="title">Trang chủ</h2>
+      <div class="settings-btn" @click="openSettings" title="Cài đặt">
+        <SettingOutlined />
+      </div>
+    </div>
     <div class="map-wrapper">
       <div ref="mapContainer" class="map-container"></div>
     </div>
@@ -78,6 +89,39 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.settings-btn {
+  font-size: 20px;
+  color: #595959;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  transition: all 0.2s;
+}
+
+.settings-btn:hover {
+  color: #1677ff;
+  transform: rotate(30deg);
 }
 
 .map-wrapper {
