@@ -20,7 +20,7 @@ const form = reactive({
 
 const handleSubmit = async () => {
   if (!form.serial || !form.phone || !form.lat || !form.lng) {
-    message.error('Please fill in all required fields');
+    message.error('Vui lòng điền đầy đủ thông tin bắt buộc');
     return;
   }
 
@@ -36,13 +36,13 @@ const handleSubmit = async () => {
 
     await submitMachine(payload);
 
-    message.success('Machine data submitted to sheet!');
+    message.success('Dữ liệu máy đã được gửi lên bảng!');
     // Fetch fresh machine data and update cachedMachines in localStorage
     await store.fetchHomeMachines(true);
     
     router.push({ name: 'home' });
   } catch (error) {
-    message.error('Failed to submit data');
+    message.error('Có lỗi xảy ra khi gửi dữ liệu máy. Vui lòng thử lại.');
   } finally {
     loading.value = false;
   }
@@ -50,19 +50,19 @@ const handleSubmit = async () => {
 
 const getCurrentLocation = () => {
   if (!navigator.geolocation) {
-    message.error('Geolocation is not supported by your browser');
+    message.error('Trình duyệt của bạn không hỗ trợ Geolocation API');
     return;
   }
 
-  message.loading({ content: 'Getting location...', key: 'loc' });
+  message.loading({ content: 'Đang lấy vị trí...', key: 'loc' });
   navigator.geolocation.getCurrentPosition(
     (position) => {
       form.lat = position.coords.latitude.toFixed(6);
       form.lng = position.coords.longitude.toFixed(6);
-      message.success({ content: 'Location updated!', key: 'loc', duration: 2 });
+      message.success({ content: 'Vị trí đã được cập nhật!', key: 'loc', duration: 2 });
     },
     (error) => {
-      message.error({ content: 'Failed to get location', key: 'loc', duration: 2 });
+      message.error({ content: 'Lấy vị trí thất bại', key: 'loc', duration: 2 });
     }
   );
 };
@@ -71,18 +71,18 @@ const getCurrentLocation = () => {
 <template>
   <div class="add-view">
     <div class="header">
-      <h2 class="title">Add New Machine</h2>
+      <h2 class="title">Thêm Máy Mới</h2>
     </div>
 
     <div class="content">
       <div class="form-card">
         <a-form layout="vertical">
-          <a-form-item label="Serial Number" required>
-            <a-input v-model:value="form.serial" placeholder="Enter serial number" size="large" />
+          <a-form-item label="Số Serial" required>
+            <a-input v-model:value="form.serial" placeholder="Nhập số serial" size="large" />
           </a-form-item>
 
-          <a-form-item label="Phone Number" required>
-            <a-input v-model:value="form.phone" placeholder="Enter phone number" size="large" />
+          <a-form-item label="Số điện thoại" required>
+            <a-input v-model:value="form.phone" placeholder="Nhập số điện thoại" size="large" />
           </a-form-item>
 
           <div class="geo-row">
@@ -96,16 +96,16 @@ const getCurrentLocation = () => {
 
           <a-button type="dashed" block @click="getCurrentLocation" style="margin-bottom: 24px">
             <template #icon><EnvironmentOutlined /></template>
-            Use Current Location
+            Sử dụng vị trí hiện tại
           </a-button>
 
-          <a-form-item label="Note">
-            <a-textarea v-model:value="form.note" placeholder="Optional notes..." :rows="4" />
+          <a-form-item label="Ghi chú">
+            <a-textarea v-model:value="form.note" placeholder="Ghi chú tùy chọn..." :rows="4" />
           </a-form-item>
 
           <a-button type="primary" block size="large" :loading="loading" @click="handleSubmit" style="margin-top: 12px">
             <template #icon><SaveOutlined /></template>
-            Save Machine
+            Lưu Máy
           </a-button>
         </a-form>
       </div>

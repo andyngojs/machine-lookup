@@ -117,20 +117,20 @@ onMounted(async () => {
         <div class="back-btn" @click="goBack">
           <ArrowLeftOutlined />
         </div>
-        <h2 class="title">Machine Details</h2>
+        <h2 class="title">Chi tiết máy</h2>
       </div>
       <div v-if="machine" class="header-actions">
         <div
           class="action-icon edit-btn"
           @click="isEditModalOpen = true"
-          title="Edit Machine"
+          title="Chỉnh sửa máy"
         >
           <EditOutlined />
         </div>
         <div
           class="action-icon delete-btn"
           @click="handleDelete"
-          title="Delete Machine"
+          title="Xoá máy"
         >
           <DeleteOutlined />
         </div>
@@ -145,11 +145,11 @@ onMounted(async () => {
       <div class="info-section">
         <div class="info-card">
           <div class="info-item">
-            <div class="label">Serial Number</div>
+            <div class="label">Số Serial</div>
             <div class="value">{{ machine.serial_no }}</div>
           </div>
           <div class="info-item">
-            <div class="label">Phone Number</div>
+            <div class="label">Số điện thoại</div>
             <div class="value action-wrapper">
               <PhoneOutlined /> {{ machine.phone }}
               <button
@@ -163,7 +163,7 @@ onMounted(async () => {
             </div>
           </div>
           <div class="info-item">
-            <div class="label">Location</div>
+            <div class="label">Vị trí</div>
             <div class="value location-value action-wrapper">
               <EnvironmentOutlined /> {{ machine.geolocation }}
               <button
@@ -177,13 +177,13 @@ onMounted(async () => {
             </div>
           </div>
           <div class="info-item">
-            <div class="label">Note</div>
+            <div class="label">Ghi chú</div>
             <div class="value"><EnvironmentOutlined /> {{ machine.note }}</div>
           </div>
         </div>
 
         <div class="raw-data">
-          <h3>Other Information</h3>
+          <h3>Thông tin khác</h3>
           <pre>{{ JSON.stringify(machine, null, 2) }}</pre>
         </div>
       </div>

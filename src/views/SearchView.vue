@@ -40,12 +40,13 @@ onMounted(async () => {
 <template>
   <div class="search-view">
     <div class="header">
-      <h2 class="title">Search Machines</h2>
+      <h2 class="title">Tìm kiếm máy</h2>
       <a-input-search
         v-model:value="searchText"
-        placeholder="Enter serial number..."
+        placeholder="Nhập số serial, số điện thoại hoặc thông tin khác..."
         enter-button
         size="large"
+        allow-clear
         :loading="store.loading"
         class="search-input"
       />
@@ -53,7 +54,7 @@ onMounted(async () => {
     <div class="list-wrapper">
       <div class="list-header" v-if="searchText">
         <h3>
-          Results for "{{ searchText }}" ({{ machinesListSearched.length }})
+          Kết quả cho "{{ searchText }}" ({{ machinesListSearched.length }})
         </h3>
       </div>
       <MachineList :machines="machinesListSearched" @select="handleSelect" />

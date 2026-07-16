@@ -21,8 +21,8 @@ const emit = defineEmits(['select']);
       <a-list-item class="machine-list-item" @click="emit('select', item)">
         <a-list-item-meta :description="`Serial: ${item.serial}`">
           <template #title>
-            <strong>Serial: {{ item.serial_no }}</strong>
-            <span> - Phone number: {{ item.phone }}</span>
+            <strong>Số Serial: {{ item.serial_no }}</strong>
+            <span> - Số điện thoại: {{ item.phone }}</span>
           </template>
           <template #avatar>
             <a-avatar style="background-color: #1677ff">
@@ -33,7 +33,7 @@ const emit = defineEmits(['select']);
       </a-list-item>
     </template>
     <template #emptyText>
-      <a-empty description="No machines found" />
+      <a-empty description="Không tìm thấy máy nào" />
     </template>
   </a-list>
 </template>

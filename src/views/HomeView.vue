@@ -63,7 +63,7 @@ onMounted(async () => {
     </div>
     <div class="list-wrapper">
       <div class="list-header">
-        <h3>All Machines ({{ store.homeMachines.length }})</h3>
+        <h3>Tất cả máy ({{ store.homeMachines.length }})</h3>
       </div>
       <div v-if="store.loading && store.homeMachines.length === 0" class="loading-state">
         <a-skeleton active />
